@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResumeIQ</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;color:#0d1638;background:#fdfdff}
+nav,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 5%;border-bottom:1px solid #e3e7f2}
+footer{border:0;border-top:1px solid #e3e7f2}b.logo{font-size:26px}b.logo i,h1 span{color:#0d47d9;font-style:normal}
+a{color:inherit;text-decoration:none;margin:0 14px}
+button{font:600 15px Inter,sans-serif;border:1px solid #0d47d9;border-radius:24px;padding:11px 22px;background:#0d47d9;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#0d47d9}button:disabled{opacity:.6}
+main{max-width:1000px;margin:auto;padding:32px 16px}h1{text-align:center;font-size:clamp(36px,7vw,66px);line-height:1.05;margin:0}h1 span{display:block}
+.sub{text-align:center;font-size:18px;color:#3a456b;max-width:540px;margin:16px auto 24px}
+.card{background:#fff;border:1px solid #dfe5f7;border-radius:18px;padding:22px;box-shadow:0 8px 30px #0d47d912}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+#drop{border:2px dashed #c3cbe4;border-radius:12px;display:grid;place-content:center;text-align:center;min-height:140px;cursor:pointer}
+#drop.on,#drop:focus-within{border-color:#0d47d9;background:#eef3ff}#file{position:absolute;opacity:0;width:1px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #ccd3e8;border-radius:8px;margin-top:6px}
+textarea{height:112px}label{font-weight:600}.feat{background:#eef3ff;border-radius:12px;padding:18px}.feat h3{margin:0 0 6px}
+#ring{width:150px;height:150px;border-radius:50%;display:grid;place-content:center;margin:auto;font-size:36px;font-weight:800}
+.chip{display:inline-block;padding:5px 12px;margin:3px;border-radius:20px;background:#e5f6ec;color:#12663a}.chip.no{background:#fff0e3;color:#94470a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+dialog{border:0;border-radius:16px;padding:24px;width:min(360px,92vw)}[hidden]{display:none!important}#msg{color:#a32020;text-align:center;min-height:20px}
+</style>
+<nav><b class="logo">Resume<i>IQ</i></b><div><a href="#top">Home</a><a href="#features">Features</a><a href="#how">How it works</a></div>
+<div><button class="ghost" id="signin">Sign in</button> <button id="start">Get started</button></div></nav>
+<main id="top"><h1>Make Your Resume <span>Job-Ready</span></h1>
+<p class="sub">Upload your resume and get a compatibility score, skill gaps and improvement tips.</p>
+<form class="card" id="form"><div class="grid">
+<label id="drop"><input type="file" id="file" name="file" accept=".pdf" required><span id="fname">⬆ Upload your resume (PDF)<br><small>Drag and drop or click to browse, up to 5 MB</small></span></label>
+<label>Job description<textarea name="jd" minlength="30" maxlength="10000" required placeholder="Paste the job description here…"></textarea></label>
+<label>Job title (optional)<input name="title" maxlength="100" placeholder="e.g. Python Developer"></label>
+<label>Experience level<select name="level"><option>Any<option>Fresher<option>1-3 years<option>3-5 years<option>5+ years</select></label>
+</div><p style="text-align:right;margin-bottom:0"><button id="go">✨ Analyze resume</button></p></form>
+<p id="msg" role="status"></p><section class="card" id="report" hidden></section><section class="card" id="history" hidden></section>
+<h2 id="features">Features</h2><div class="grid"><div class="feat"><h3>⚡ Smart analysis</h3>An ATS-style estimate, not any company’s real ATS score.</div>
+<div class="feat"><h3>📊 Skill gaps</h3>See which requested skills your resume doesn’t mention.</div><div class="feat"><h3>💡 Suggestions</h3>Editable ideas to improve your resume.</div></div>
+<h2 id="how">How it works</h2><ol><li>Sign in and upload your PDF.<li>Paste the job description.<li>Read your report and update your resume.</ol></main>
+<footer><b class="logo">Resume<i>IQ</i></b><span>Build a better resume. Get hired faster.</span></footer>
+<dialog id="dlg"><form id="auth"><h2>Your account</h2><label>Email<input type="email" name="email" required></label><br><br>
+<label>Password (8+ characters)<input type="password" name="password" minlength="8" maxlength="72" required></label><p id="err" role="alert"></p>
+<button value="login">Sign in</button> <button value="register" class="ghost">Create account</button> <button type="button" class="ghost" onclick="dlg.close()">Close</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id);let signed=false;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text??'';if(cls)e.className=cls;return e};
+async function api(url,opt){const r=await fetch(url,opt),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Check your input and try again.');return d}
+function show(d){const box=$('report');box.hidden=false;box.replaceChildren(el('h2',d.title));
+const ring=el('div',d.score+'/100');ring.id='ring';ring.style.background=`radial-gradient(#fff 60%,transparent 61%),conic-gradient(#0d47d9 ${d.score}%,#e3e7f2 0)`;
+box.append(ring,el('p',`Keywords ${d.keywords}% · Skills ${d.skills}% · Experience ${d.experience}% · ${d.sections.length} sections found`,'sub'));
+for(const [h,list,c] of [['Matched skills',d.matched,'chip'],['Missing skills',d.missing,'chip no']]){box.append(el('h3',h),...(list.length?list.map(x=>el('span',x,c)):[el('p','None detected')]))}
+const ul=el('ul');d.tips.forEach(t=>ul.append(el('li',t)));box.append(el('h3','Suggestions to review'),ul);box.scrollIntoView({behavior:'smooth'})}
+async function load(){try{const list=await api('/api/analyses');signed=true;const h=$('history');h.hidden=false;h.replaceChildren(el('h2','Your reports'));
+if(!list.length)h.append(el('p','No reports yet. Analyze a resume to create one.'));
+list.forEach(a=>{const row=el('div','','row'),v=el('button','View','ghost'),x=el('button','Delete','ghost');v.onclick=()=>show(a);
+x.onclick=async()=>{await api('/api/analyses/'+a.id,{method:'DELETE'});$('report').hidden=true;load()};row.append(el('span',`${a.title}: ${a.score}/100, ${a.date}`),v,x);h.append(row)})}
+catch{signed=false;$('history').hidden=$('report').hidden=true}$('signin').textContent=signed?'Sign out':'Sign in'}
+$('signin').onclick=async()=>{if(!signed)return $('dlg').showModal();await api('/api/logout',{method:'POST'});location.reload()};
+$('start').onclick=()=>signed?$('form').scrollIntoView():$('dlg').showModal();
+$('auth').onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/'+e.submitter.value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});$('dlg').close();e.target.reset();load()}catch(x){$('err').textContent=x.message}};
+const named=()=>{const f=$('file').files[0];if(f)$('fname').textContent=`📄 ${f.name} (${(f.size/1024).toFixed(0)} KB). Click to change.`};$('file').onchange=named;
+const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');$('file').files=e.dataTransfer.files;named()};
+$('form').onsubmit=async e=>{e.preventDefault();if(!signed)return $('dlg').showModal();const b=$('go');b.disabled=true;$('msg').textContent='Analyzing…';
+try{show(await api('/api/analyze',{method:'POST',body:new FormData(e.target)}));$('msg').textContent='';load()}catch(x){$('msg').textContent=x.message}b.disabled=false};
+load();
+</script></html>
