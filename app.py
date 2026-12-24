@@ -80,7 +80,7 @@ def start_session(s, res, uid):
 
 @app.post("/api/auth/{mode}")
 def auth(mode: str, c: Creds, req: Request, res: Response, s: Session = Depends(db)):
-    limit("auth" + req.client.host, 10)
+    limit("auth" + c.email.lower(), 10)
     email, pw = c.email.lower(), c.password.encode()[:72]
     u = s.query(User).filter_by(email=email).first()
     if mode == "register":
