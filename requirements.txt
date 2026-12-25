@@ -1,4 +1,4 @@
-python start.pyfastapi
+fastapi
 uvicorn
 sqlalchemy
 pymysql
