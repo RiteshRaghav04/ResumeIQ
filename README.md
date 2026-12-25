@@ -4,7 +4,7 @@ AI-powered resume analyzer that compares your resume with a job description.
 
 ## Live Website
 
-**[Open ResumeIQ](https://your-app-name.onrender.com)**
+**[Open ResumeIQ](https://resumeiq-xipi.onrender.com)**
 
 Hosted on a free server, so the first visit may take about a minute to load.
 
@@ -23,7 +23,7 @@ Hosted on a free server, so the first visit may take about a minute to load.
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Python, FastAPI |
 | PDF reading | PyMuPDF |
-| Database | PostgreSQL (Neon), or SQLite locally |
+| Database | PostgreSQL (Neon), and SQLite locally |
 | Hosting | Render |
 
 ## How the Score Works
@@ -58,7 +58,6 @@ Then open http://127.0.0.1:8000
 | `DATA_KEY` | Required. Encryption key for reports |
 | `DATABASE_URL` | Database connection string (SQLite if not set) |
 | `COOKIE_SECURE` | Set to `1` on the live server |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional AI tips (resume text is sent to Google) |
 
 ## Author
 
